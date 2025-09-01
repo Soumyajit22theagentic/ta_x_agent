@@ -25,6 +25,7 @@ pip install ta-x-agent
 
 ```python
 import asyncio
+import time
 from ta_x import setup, XAgent
 
 async def main():
@@ -39,9 +40,19 @@ async def main():
     # Create agent instance
     agent = XAgent()
     
-    # Use the agent
-    result = await agent.run("Post this: Hello X world!")
-    print(result)
+    # Use the agent with retry=2 ( customize if you want)
+    retries = 2
+    for attempt in range(retries):
+        try:
+            result = await agent.run("Post this: Hello X world!")
+            print(result)
+            break  # Success, exit retry loop
+        except Exception as e:
+            print(f"Attempt {attempt + 1} failed: {e}")
+            if attempt == retries - 1:  # Last attempt
+                print("All retry attempts failed")
+                raise
+            time.sleep(1)  # Wait 1 second before retry
 
 asyncio.run(main())
 ```
@@ -254,6 +265,12 @@ black ta_x/
 ```bash
 mypy ta_x/
 ```
+##Extension 
+- for ct_0 and auth token we created an extension( cookie-grabber.zip )to collect tokens
+- add this extension to your Chrome browser
+- go to X.com and login your account
+- click on the extension 
+- you will get your tokens in pop up window
 
 ## Contributing
 
